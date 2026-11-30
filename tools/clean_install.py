@@ -45,6 +45,7 @@ def main():
         raise ValueError("Unexpected Godot AI archive, expected the official v4.4.2 ZIP")
     scratch = Path(tempfile.mkdtemp(prefix="3d-level-tools-test-"))
     print("Evidence directory", scratch, flush=True)
+    scratch = scratch.resolve()
     project = scratch / "project"
     project.mkdir()
     for artifact in (args.core_zip, args.addon_zip):
@@ -129,6 +130,8 @@ def main():
                     break
             time.sleep(.5)
         else:
+            print("Expected editor", editor.pid, project, "reported sessions", call("session_manage", {"op": "list"}), flush=True)
+            print((scratch / "editor.log").read_text(encoding="utf8", errors="replace")[-2200:], flush=True)
             raise TimeoutError("Could not verify editor PID, path, and readiness")
         def pinned(name, params):
             return call(name, {**params,"session_id":pin})
