@@ -1,0 +1,17 @@
+[gd_scene load_steps=2 format=3]
+
+[sub_resource type="BoxMesh" id="Wall"]
+
+[node name="Rooms" type="Node3D"]
+
+[node name="MovingRoom" type="Node3D" parent="."]
+
+[node name="Socket" type="Marker3D" parent="MovingRoom"]
+position = Vector3(1, 0, 0)
+
+[node name="FixedSocket" type="Marker3D" parent="."]
+position = Vector3(5, 0, 0)
+
+[node name="Wall" type="MeshInstance3D" parent="."]
+gi_mode = 1
+mesh = SubResource("Wall")
