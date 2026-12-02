@@ -33,3 +33,10 @@ def verify(project, pinned, invoke):
     assert repeated.get("changed") is False and repeated["undoable"] is False, repeated
     refused = invoke("level_align_markers_3d", {**ports, "scene_file": "res://other.tscn"})
     assert refused.get("error", {}).get("code") == "EDITED_SCENE_MISMATCH", refused
+    saved = pinned("scene_save", {})
+    assert "error" not in saved, saved
+    assert (project / "main.tscn").read_bytes() != scene_bytes
+    reopened = pinned("scene_open", {"path": "res://main.tscn", "force_reload": True})
+    assert "error" not in reopened, reopened
+    persisted = invoke("level_align_markers_3d", ports)
+    assert persisted.get("changed") is False and persisted["undoable"] is False, persisted

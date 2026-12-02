@@ -5,7 +5,7 @@ Align modular rooms by their sockets and inspect meshes that a LightmapGI bake m
 ## Install
 
 1. Install [Godot AI v4.4.2](https://github.com/hi-godot/godot-ai/releases/tag/v4.4.2) in a Godot 4.7.2 project.
-2. Download `godot-ai-3d-level-tools.zip` from [Releases](https://github.com/michaltomczykowski/godot-ai-3d-level-tools/releases). Extract it at the project root so `addons/godot_ai_3d_level_tools/plugin.cfg` exists. The adjacent SHA-256 file lets you check the archive.
+2. Download `godot-ai-3d-level-tools.zip` from the [v1.0.0 release](https://github.com/michaltomczykowski/godot-ai-3d-level-tools/releases/tag/v1.0.0). Extract it at the project root so `addons/godot_ai_3d_level_tools/plugin.cfg` exists. The adjacent SHA-256 file lets you check the archive.
 3. In **Project → Project Settings → Plugins**, enable Godot AI and Godot AI 3D Level Tools. Call `custom_manage(op="list", session_id=...)` in the intended editor session.
 
 To remove the addon, disable it in Project Settings and delete `addons/godot_ai_3d_level_tools`. Saved transform edits remain ordinary Godot scene data.
@@ -39,7 +39,9 @@ custom_manage(op="invoke", params={
 
 The default scope checks visible static-GI placements in the owned subtree. Use `scope="all"` to include other placements. Inspect `status`, `missing_surface_count`, `unsupported_mesh_instances`, and `findings`. A mesh can have UV2 on one surface and lack it on another. Fix the flagged surfaces in the source asset or its import settings, then audit again before baking. Procedural mesh types are handled only when the addon can determine their channels safely.
 
-`offset` and `limit` page the findings. A changed scene or mesh can invalidate an in-flight result. Retry on a stable scene or specify a smaller `path` if a scan exceeds its time or final verification budget. The tool reads mesh metadata and leaves mesh resources, import settings, and lightmaps untouched.
+`offset` and `limit` page the findings. If you see `EDITED_SCENE_MISMATCH`, confirm the intended scene is open and repeat the scan. Use a smaller `path` if the scan exceeds its time or final verification budget. The tool reads mesh metadata and leaves mesh resources, import settings, and lightmaps untouched.
+
+For example, the v1.0.0 test scene has a floor and a wall with two surfaces. The audit identified the wall's `Trim` surface as missing UV2. Godot's Vulkan lightmapper baked only the floor. After swapping in a repaired wall in the editor, the audit returned `clear` and the next bake included both floor and wall.
 
 ## Development
 
